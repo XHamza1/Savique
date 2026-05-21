@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>SAVVY — AI Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%;width:100%;background:#050508;color:#f0f0ff;font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(99,102,241,.35);border-radius:2px}
+@keyframes pulse-glow{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:.7;transform:scale(1.06)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes confetti-fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes fade-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scale-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes neon{0%,100%{box-shadow:0 0 12px rgba(99,102,241,.3),0 0 40px rgba(99,102,241,.1)}50%{box-shadow:0 0 22px rgba(99,102,241,.6),0 0 60px rgba(99,102,241,.2)}}
+@keyframes orb{0%{transform:translate(0,0) scale(1)}33%{transform:translate(28px,-18px) scale(1.04)}66%{transform:translate(-18px,18px) scale(.96)}100%{transform:translate(0,0) scale(1)}}
+@keyframes dots{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+@keyframes bar-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes progress-fill{from{width:0}to{width:var(--w)}}
+@keyframes slide-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slide-up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+.shimmer{background:linear-gradient(90deg,#6366f1 0%,#22d3ee 40%,#a855f7 80%,#6366f1 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite}
+.glass{background:rgba(255,255,255,.03);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.06)}
+.glass-heavy{background:rgba(13,13,20,.85);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.08)}
+.float{animation:float 4s ease-in-out infinite}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;animation:orb 9s ease-in-out infinite}
+.neon-card{animation:neon 3s ease-in-out infinite}
+.au{animation:fade-up .45s ease forwards}
+.au-1{animation-delay:.05s;opacity:0}.au-2{animation-delay:.12s;opacity:0}.au-3{animation-delay:.2s;opacity:0}.au-4{animation-delay:.28s;opacity:0}.au-5{animation-delay:.36s;opacity:0}.au-6{animation-delay:.44s;opacity:0}
+.si{animation:scale-in .3s ease forwards;opacity:0}
+.bar{transform-origin:bottom;animation:bar-grow .6s ease forwards}
+input,select,textarea{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#f0f0ff;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:rgba(99,102,241,.5);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+input::placeholder{color:#6b6b8a}
+select option{background:#12121d}
+button{font-family:'DM Sans',sans-serif;cursor:pointer;border:none}
+.btn-p{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;transition:all .2s;position:relative;overflow:hidden}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(99,102,241,.45)}
+.btn-p:active{transform:translateY(0)}
+.btn-g{background:transparent;color:#6b6b8a;border:1px solid rgba(255,255,255,.08);font-weight:500;transition:all .2s}
+.btn-g:hover{background:rgba(255,255,255,.05);color:#f0f0ff}
+.card{background:#12121d;border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px;transition:all .2s}
+.card:hover{border-color:rgba(99,102,241,.2);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.tx-row{display:flex;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.04);transition:all .15s;cursor:pointer}
+.tx-row:hover{background:rgba(255,255,255,.025);padding-left:8px;border-radius:10px}
+.tx-row:last-child{border-bottom:none}
+.dot-ani span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6366f1;animation:dots .9s infinite ease-in-out both}
+.dot-ani span:nth-child(1){animation-delay:-.32s}.dot-ani span:nth-child(2){animation-delay:-.16s}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback} = React;
+
+/* ─── DATA ─── */
+const U = {
+  name:"Hamza",avatar:"🦊",level:14,xp:3240,xpMax:4000,
+  coins:850,streak:7,rank:"Gold Saver",
+  balance:12480.50,currency:"SAR",healthScore:78,
+  monthlyIncome:5500,
+};
+
+const TXS = [
+  {id:1,name:"Starbucks",cat:"Food",icon:"☕",amount:-18.50,date:"Today 9:14 AM",color:"#f97316"},
+  {id:2,name:"Spotify Premium",cat:"Subscriptions",icon:"🎵",amount:-49.00,date:"Today 8:00 AM",color:"#22d3a5"},
+  {id:3,name:"Salary",cat:"Income",icon:"💼",amount:5500,date:"Yesterday",color:"#6366f1"},
+  {id:4,name:"Netflix",cat:"Subscriptions",icon:"🎬",amount:-65.00,date:"Jun 1",color:"#f43f5e"},
+  {id:5,name:"Careem Eats",cat:"Food",icon:"🍔",amount:-34.75,date:"May 31",color:"#f97316"},
+  {id:6,name:"Noon Shopping",cat:"Shopping",icon:"🛍️",amount:-120.00,date:"May 30",color:"#a855f7"},
+  {id:7,name:"Gym",cat:"Health",icon:"💪",amount:-199.00,date:"May 29",color:"#22d3ee"},
+  {id:8,name:"Freelance",cat:"Income",icon:"💻",amount:1200,date:"May 28",color:"#22d3a5"},
+  {id:9,name:"Apple One",cat:"Subscriptions",icon:"🍎",amount:-49.99,date:"May 27",color:"#8b5cf6"},
+  {id:10,name:"Pharmacy",cat:"Health",icon:"💊",amount:-42.00,date:"May 26",color:"#22d3ee"},
+];
+
+const GOALS = [
+  {id:1,name:"MacBook Pro",icon:"💻",target:8999,saved:4280,color:"#6366f1",deadline:"Dec 2025"},
+  {id:2,name:"Emergency Fund",icon:"🛡️",target:15000,saved:9200,color:"#22d3a5",deadline:"Aug 2025"},
+  {id:3,name:"Bali Trip",icon:"🌴",target:6000,saved:1800,color:"#f97316",deadline:"Feb 2026"},
+  {id:4,name:"New iPhone",icon:"📱",target:4499,saved:4499,color:"#22d3ee",deadline:"Completed!",done:true},
+];
+
+const SUBS = [
+  {name:"Netflix",icon:"🎬",amount:65,color:"#f43f5e",next:"Jun 15"},
+  {name:"Spotify",icon:"🎵",amount:49,color:"#22d3a5",next:"Jun 12"},
+  {name:"Apple One",icon:"🍎",amount:49.99,color:"#8b5cf6",next:"Jun 27"},
+  {name:"Gym",icon:"💪",amount:199,color:"#22d3ee",next:"Jun 29"},
+  {name:"YouTube",icon:"▶️",amount:29.99,color:"#f97316",next:"Jun 20"},
+];
+
+const ACHS = [
+  {id:1,name:"First Save",icon:"💰",desc:"Saved for the first time",earned:true,color:"#fbbf24"},
+  {id:2,name:"7 Day Streak",icon:"🔥",desc:"7 days no overspending",earned:true,color:"#f97316"},
+  {id:3,name:"Goal Getter",icon:"🎯",desc:"Completed a goal",earned:true,color:"#6366f1"},
+  {id:4,name:"No-Spend Hero",icon:"🛡️",desc:"Completed a no-spend day",earned:true,color:"#22d3a5"},
+  {id:5,name:"Budget Master",icon:"👑",desc:"Stay in budget 30 days",earned:false,color:"#a855f7"},
+  {id:6,name:"10K Saved",icon:"🧠",desc:"Reach 10K in savings",earned:false,color:"#22d3ee"},
+];
+
+const LEADERS = [
+  {rank:1,name:"Sara K.",avatar:"👩",xp:5400,streak:24,flag:"🇸🇦"},
+  {rank:2,name:"Ahmed M.",avatar:"👨",xp:4900,streak:18,flag:"🇦🇪"},
+  {rank:3,name:"Hamza",avatar:"🦊",xp:3240,streak:7,flag:"🇸🇦",me:true},
+  {rank:4,name:"Lena P.",avatar:"👩‍🦰",xp:2800,streak:5,flag:"🇩🇪"},
+  {rank:5,name:"Omar F.",avatar:"🧑",xp:2400,streak:3,flag:"🇪🇬"},
+];
+
+const CHALLENGES = [
+  {id:1,name:"No-Spend Week",icon:"🏆",reward:200,progress:4,total:7,joined:true,color:"#6366f1"},
+  {id:2,name:"Save SAR 500",icon:"💰",reward:100,progress:320,total:500,joined:true,color:"#22d3a5"},
+  {id:3,name:"Cut Fast Food",icon:"🥗",reward:50,progress:2,total:5,joined:false,color:"#f97316"},
+  {id:4,name:"Audit Subs",icon:"✂️",reward:75,progress:0,total:3,joined:false,color:"#a855f7"},
+];
+
+const WEEKLY = [580,720,490,830,650,410,380];
+const CATS = [{cat:"Food",amount:860,pct:32,color:"#f97316"},{cat:"Subs",amount:430,pct:16,color:"#a855f7"},{cat:"Health",amount:320,pct:12,color:"#22d3ee"},{cat:"Shopping",amount:580,pct:22,color:"#6366f1"},{cat:"Transport",amount:240,pct:9,color:"#22d3a5"},{cat:"Other",amount:240,pct:9,color:"#6b6b8a"}];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun"];
+const MONTHLY = [3200,2800,3600,2400,3100,2670];
+
+const pct=(a,b)=>Math.round((a/b)*100);
+const fmtSAR=(n)=>`SAR ${Math.abs(n).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+
+/* ─── ATOMS ─── */
+function Badge({children,color="#6366f1",soft=false}){
+  return <span style={{display:"inline-flex",alignItems:"center",gap:4,padding:"3px 10px",borderRadius:20,fontSize:11,fontWeight:600,background:soft?`${color}18`:color,color:soft?color:"#fff",border:`1px solid ${color}30`}}>{children}</span>;
+}
+
+function MiniBar({value,max,color="#6366f1",h=4}){
+  const w = `${Math.min(100,pct(value,max))}%`;
+  return(
+    <div style={{height:h,background:"rgba(255,255,255,.06)",borderRadius:h/2,overflow:"hidden"}}>
+      <div style={{height:"100%",width:w,background:color,borderRadius:h/2,transition:"width 1.1s cubic-bezier(.4,0,.2,1)"}}/>
+    </div>
+  );
+}
+
+function HealthRing({score=78}){
+  const size=110,r=47,circ=2*Math.PI*r;
+  const dash=(score/100)*circ;
+  const c=score>=70?"#22d3a5":score>=40?"#fbbf24":"#f43f5e";
+  return(
+    <div style={{position:"relative",width:size,height:size,flexShrink:0}}>
+      <svg width={size} height={size} style={{transform:"rotate(-90deg)"}}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth={8}/>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={c} strokeWidth={8}
+          strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
+          style={{filter:`drop-shadow(0 0 6px ${c})`}}/>
+      </svg>
+      <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
+        <span style={{fontFamily:"Syne",fontSize:22,fontWeight:700,color:c}}>{score}</span>
+        <span style={{fontSize:9,color:"#6b6b8a",textTransform:"uppercase",letterSpacing:".1em"}}>Score</span>
+      </div>
+    </div>
+  );
+}
+
+function Confetti({onDone}){
+  useEffect(()=>{const t=setTimeout(onDone,3000);return()=>clearTimeout(t)},[]);
+  const pieces=[...Array(22)].map((_,i)=>({
+    id:i,x:Math.random()*100,
+    color:["#6366f1","#22d3a5","#fbbf24","#f43f5e","#a855f7"][i%5],
+    delay:Math.random()*1.5,dur:2+Math.random()*1.5,size:6+Math.random()*8,
+  }));
+  return(
+    <div style={{position:"fixed",inset:0,pointerEvents:"none",zIndex:9999}}>
+      {pieces.map(p=>(
+        <div key={p.id} style={{
+          position:"absolute",left:`${p.x}%`,top:0,
+          width:p.size,height:p.size,borderRadius:2,
+          background:p.color,
+          animation:`confetti-fall ${p.dur}s ease-in ${p.delay}s forwards`,
+        }}/>
+      ))}
+    </div>
+  );
+}
+
+/* ─── LANDING ─── */
+function Landing({onNext}){
+  const feats=[
+    ["🧠","AI Financial Coach","Your personal money mentor, 24/7"],
+    ["🎯","Smart Goals","Set, track, and crush your milestones"],
+    ["🔥","Gamified Saving","Streaks, XP and coins make saving fun"],
+    ["📊","Deep Analytics","Understand your money like never before"],
+    ["🛡️","Safe-to-Spend AI","Know exactly what you can spend daily"],
+    ["🔔","Smart Alerts","Get warned before you overspend"],
+  ];
+  return(
+    <div style={{minHeight:"100vh",position:"relative",overflowX:"hidden",paddingBottom:60}}>
+      <div className="orb" style={{width:500,height:500,background:"#6366f1",top:-120,left:-120,opacity:.1,animationDelay:"0s"}}/>
+      <div className="orb" style={{width:350,height:350,background:"#a855f7",top:300,right:-100,opacity:.08,animationDelay:"3s"}}/>
+      <div className="orb" style={{width:280,height:280,background:"#22d3a5",bottom:100,left:40,opacity:.07,animationDelay:"6s"}}/>
+
+      <div style={{textAlign:"center",padding:"72px 24px 40px",position:"relative"}}>
+        <div className="au au-1" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"6px 18px",borderRadius:20,background:"rgba(99,102,241,.12)",border:"1px solid rgba(99,102,241,.2)",fontSize:11,color:"#6366f1",fontWeight:700,marginBottom:24,letterSpacing:".06em"}}>
+          ✦ AI-POWERED FINANCE FOR GEN Z
+        </div>
+        <h1 className="au au-2" style={{fontFamily:"Syne",fontSize:"clamp(56px,15vw,96px)",fontWeight:800,lineHeight:1,marginBottom:20}}>
+          <span className="shimmer">SAVVY</span>
+        </h1>
+        <p className="au au-3" style={{fontSize:"clamp(15px,4vw,20px)",color:"#6b6b8a",maxWidth:460,margin:"0 auto 36px",lineHeight:1.65,fontWeight:300}}>
+          The <em style={{color:"#f0f0ff",fontStyle:"normal",fontWeight:500}}>smartest</em> way to save money, build habits, and reach financial freedom.
+        </p>
+        <div className="au au-4">
+          <button onClick={onNext} className="btn-p" style={{padding:"16px 44px",borderRadius:16,fontSize:16,marginBottom:12,display:"inline-block"}}>
+            Start Saving Free →
+          </button>
+          <div style={{fontSize:12,color:"#6b6b8a"}}>No credit card · Free forever · 2 min setup</div>
+        </div>
+
+        {/* Phone mockup */}
+        <div className="au au-5 float" style={{margin:"52px auto 0",maxWidth:270,position:"relative"}}>
+          <div style={{background:"linear-gradient(145deg,#12121d,#0d0d14)",border:"1px solid rgba(255,255,255,.1)",borderRadius:32,padding:"20px 16px",boxShadow:"0 40px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05),inset 0 1px 0 rgba(255,255,255,.08)"}}>
+            <div style={{background:"linear-gradient(135deg,#1a1a2e,#16213e)",border:"1px solid rgba(99,102,241,.2)",borderRadius:20,padding:20,marginBottom:12,boxShadow:"0 8px 32px rgba(99,102,241,.15)"}}>
+              <div style={{fontSize:10,color:"rgba(255,255,255,.4)",letterSpacing:".1em",marginBottom:8}}>TOTAL BALANCE</div>
+              <div style={{fontFamily:"Syne",fontSize:30,fontWeight:800,marginBottom:4}}>SAR 12,480</div>
+              <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                <Badge color="#22d3a5" soft>↑ 8.4%</Badge>
+                <span style={{fontSize:11,color:"#6b6b8a"}}>this month</span>
+              </div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}}>
+              {[["Income","SAR 5,500","#22d3a5"],["Spent","SAR 2,670","#f43f5e"]].map(([l,v,c])=>(
+                <div key={l} style={{background:"rgba(255,255,255,.04)",borderRadius:14,padding:14}}>
+                  <div style={{fontSize:10,color:"#6b6b8a",marginBottom:4}}>{l}</div>
+                  <div style={{fontSize:15,fontWeight:700,color:c,fontFamily:"Syne"}}>{v}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{display:"flex",alignItems:"flex-end",gap:5,height:44,padding:"0 4px"}}>
+              {[40,60,35,80,55,70,45].map((h,i)=>(
+                <div key={i} className="bar" style={{flex:1,height:`${h}%`,borderRadius:"3px 3px 0 0",background:i===5?"linear-gradient(180deg,#6366f1,#8b5cf6)":"rgba(99,102,241,.25)",animationDelay:`${.5+i*.07}s`,opacity:0,animationFillMode:"forwards"}}/>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Features */}
+      <div style={{padding:"0 20px 20px"}}>
+        <div style={{textAlign:"center",marginBottom:28}}>
+          <h2 style={{fontFamily:"Syne",fontSize:26,fontWeight:700,marginBottom:6}}>Everything to win with money</h2>
+          <p style={{color:"#6b6b8a",fontSize:14}}>One app. Total financial clarity.</p>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+          {feats.map(([ic,t,d],i)=>(
+            <div key={i} className="card au" style={{animationDelay:`${.1+i*.08}s`,opacity:0,animationFillMode:"forwards"}}>
+              <div style={{fontSize:26,marginBottom:10}}>{ic}</div>
+              <div style={{fontWeight:600,fontSize:14,marginBottom:4}}>{t}</div>
+              <div style={{color:"#6b6b8a",fontSize:12,lineHeight:1.5}}>{d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* CTA */}
+      <div style={{padding:"0 20px"}}>
+        <div style={{background:"linear-gradient(135deg,rgba(99,102,241,.12),rgba(168,85,247,.08))",border:"1px solid rgba(99,102,241,.2)",borderRadius:28,padding:"32px 24px",textAlign:"center"}}>
+          <h2 style={{fontFamily:"Syne",fontSize:22,fontWeight:700,marginBottom:8}}>Ready to become SAVVY?</h2>
+          <p style={{color:"#6b6b8a",fontSize:14,marginBottom:24}}>Join 50,000+ users building better money habits</p>
+          <button onClick={onNext} className="btn-p" style={{padding:"14px 36px",borderRadius:14,fontSize:15,display:"inline-block"}}>
+            Get Started — It's Free
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── AUTH ─── */
+function Auth({onAuth}){
+  const [mode,setMode]=useState("login");
+  const [email,setEmail]=useState("");
+  const [loading,setLoading]=useState(false);
+  const go=()=>{if(!email)return;setLoading(true);setTimeout(()=>{setLoading(false);onAuth();},1100)};
+  return(
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,position:"relative"}}>
+      <div className="orb" style={{width:400,height:400,background:"#6366f1",top:-100,left:-100,opacity:.1}}/>
+      <div className="orb" style={{width:300,height:300,background:"#a855f7",bottom:-60,right:-60,opacity:.08,animationDelay:"4s"}}/>
+      <div style={{width:"100%",maxWidth:400,position:"relative"}}>
+        <div style={{textAlign:"center",marginBottom:36}}>
+          <h1 className="shimmer" style={{fontFamily:"Syne",fontSize:40,fontWeight:800}}>SAVVY</h1>
+          <p style={{color:"#6b6b8a",fontSize:14,marginTop:6}}>{mode==="login"?"Welcome back 👋":"Create your free account"}</p>
+        </div>
+        <div style={{display:"flex",gap:10,marginBottom:22}}>
+          {[["G","Google"],["🍎","Apple"]].map(([ic,lb])=>(
+            <button key={lb} className="btn-g" onClick={onAuth} style={{flex:1,padding:"13px",borderRadius:14,fontSize:14,fontWeight:500}}>{ic} {lb}</button>
+          ))}
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:22}}>
+          <div style={{flex:1,height:1,background:"rgba(255,255,255,.06)"}}/>
+          <span style={{color:"#6b6b8a",fontSize:12}}>or email</span>
+          <div style={{flex:1,height:1,background:"rgba(255,255,255,.06)"}}/>
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:11,marginBottom:18}}>
+          {mode==="signup"&&<input placeholder="Full name" style={{width:"100%",padding:"14px 16px",borderRadius:14,fontSize:15}}/>}
+          <input type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)} onKeyDown={e=>e.key==="Enter"&&go()} style={{width:"100%",padding:"14px 16px",borderRadius:14,fontSize:15}}/>
+          <input type="password" placeholder="Password" style={{width:"100%",padding:"14px 16px",borderRadius:14,fontSize:15}}/>
+        </div>
+        {mode==="login"&&<div style={{textAlign:"right",marginBottom:18}}><span style={{fontSize:13,color:"#6366f1",cursor:"pointer"}}>Forgot password?</span></div>}
+        <button onClick={go} disabled={loading} className="btn-p" style={{width:"100%",padding:15,borderRadius:14,fontSize:15,opacity:loading?.7:1}}>
+          {loading?<span className="dot-ani" style={{display:"flex",gap:5,justifyContent:"center",alignItems:"center"}}><span/><span/><span/></span>:(mode==="login"?"Sign In →":"Create Account →")}
+        </button>
+        <p style={{textAlign:"center",marginTop:20,fontSize:14,color:"#6b6b8a"}}>
+          {mode==="login"?"No account? ":"Have an account? "}
+          <span onClick={()=>setMode(m=>m==="login"?"signup":"login")} style={{color:"#6366f1",cursor:"pointer",fontWeight:600}}>
+            {mode==="login"?"Sign up free":"Sign in"}
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ─── ONBOARDING ─── */
+const OB_STEPS=8;
+function Onboarding({onDone}){
+  const [step,setStep]=useState(0);
+  const [d,setD]=useState({name:"",avatar:"🦊",currency:"SAR",balance:"",income:"",freq:"Monthly",goals:[]});
+  const AVTS=["🦊","🐺","🦁","🐯","🦋","🦅","🐲","🦄"];
+  const CURRS=[["SAR","🇸🇦 Saudi Riyal"],["AED","🇦🇪 UAE Dirham"],["USD","🇺🇸 US Dollar"],["EUR","🇪🇺 Euro"],["GBP","🇬🇧 British Pound"]];
+  const FREQS=["Daily","Weekly","Biweekly","Monthly","Yearly"];
+  const GLIST=[["💰","Save More"],["🏠","Buy a Home"],["✈️","Travel"],["📱","New Phone"],["💻","Laptop"],["🎓","Education"],["🚗","Car"],["💪","Fitness"]];
+  const next=()=>{ if(step<OB_STEPS-1)setStep(s=>s+1); else onDone(); };
+  const prev=()=>setStep(s=>Math.max(0,s-1));
+
+  const steps=[
+    /* 0 welcome */
+    <div style={{textAlign:"center",padding:"40px 0"}}>
+      <div className="si" style={{fontSize:76,marginBottom:20}}>✦</div>
+      <h2 className="au" style={{fontFamily:"Syne",fontSize:30,fontWeight:800,marginBottom:12}}>Welcome to <span className="shimmer">SAVVY</span></h2>
+      <p style={{color:"#6b6b8a",lineHeight:1.65,marginBottom:28}}>Your AI-powered money coach.<br/>Let's set up your financial profile in 2 minutes.</p>
+      {["Takes 2 minutes","100% private & encrypted","AI learns your habits"].map((t,i)=>(
+        <div key={i} style={{display:"flex",alignItems:"center",gap:10,background:"rgba(34,211,165,.06)",border:"1px solid rgba(34,211,165,.12)",borderRadius:12,padding:"11px 16px",marginBottom:8}}>
+          <span style={{color:"#22d3a5",fontWeight:700}}>✓</span><span style={{fontSize:14}}>{t}</span>
+        </div>
+      ))}
+    </div>,
+    /* 1 name */
+    <div style={{padding:"20px 0"}}>
+      <h2 style={{fontFamily:"Syne",fontSize:26,fontWeight:700,marginBottom:8}}>What's your name?</h2>
+      <p style={{color:"#6b6b8a",fontSize:14,marginBottom:24}}>We'll personalize everything just for you</p>
+      <input value={d.name} onChange={e=>setD(x=>({...x,name:e.target.value}))} placeholder="Enter your first name" autoFocus style={{width:"100%",padding:"16px 18px",borderRadius:14,fontSize:16}}/>
+      {d.name&&<div style={{marginTop:14,padding:"14px 18px",background:"rgba(99,102,241,.08)",borderRadius:14,border:"1px solid rgba(99,102,241,.2)",fontSize:14,color:"#6366f1"}}>Hey {d.name}! 👋 Great to meet you.</div>}
+    </div>,
+    /* 2 avatar */
+    <div style={{padding:"20px 0"}}>
+      <h2 style={{fontFamily:"Syne",fontSize:26,fontWeight:700,marginBottom:8}}>Pick your avatar</h2>
+      <p style={{color:"#6b6b8a",fontSize:14,marginBottom:24}}>Express your financial personality</p>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12}}>
+        {AVTS.map(av=>(
+          <button key={av} onClick={()=>setD(x=>({...x,avatar:av}))} style={{background:d.avatar===av?"rgba(99,102,241,.2)":"rgba(255,255,255,.04)",border:d.avatar===av?"2px solid #6366f1":"1px solid rgba(255,255,255,.06)",borderRadius:18,fontSize:36,padding:"16px 0",boxShadow:d.avatar===av?"0 0 18px rgba(99,102,241,.35)":"none",transition:"all .2s"}}>{av}</button>
+        ))}
+      </div>
+    </div>,
+    /* 3 currency */
+    <div style={{padding:"20px 0"}}>
+      <h2 style={{fontFamily:"Syne",fontSize:26,fontWeight:700,marginBottom:8}}>Your currency</h2>
+      <p style={{color:"#6b6b8a",fontSize:14,marginBottom:24}}>All amounts will display in this currency</p>
+      <div style={{display:"flex",flexDirection:"column",gap:10}}>
+        {CURRS.map(([code,label])=>(
+          <button key={code} onClick={()=>setD(x=>({...x,currency:code}))} style={{background:d.currency===code?"rgba(99,102,241,.12)":"rgba(255,255,255,.04)",border:d.currency===code?"1px solid rgba(99,102,241,.4)":"1px solid rgba(255,255,255,.06)",borderRadius:14,padding:"14px 18px",display:"flex",alignItems:"center",justifyContent:"space-between",color:"#f0f0ff",fontSize:15,transition:"all .2s"}}>
+            <span>{label}</span>
+            {d.currency===code&&<span style={{color:"#6366f1",fontWeight:700}}>✓</span>}
+          </button>
+        ))}
+      </div>
+    </div>,
+    /* 4 balance */
+    <div style={{padding:"20px 0"}}>
+      <h2 style={{fontFamily:"Syne",fontSize:26,fontWeight:700,marginBottom:8}}>Starting balance</h2>
+      <p style={{color:"#6b6b8a",fontSize:14,marginBottom:24}}>How much money do you have right now? (optional)</p>
+      <div style={{position:"relative"}}>
+        <span style={{position:"absolute",left:16,top:"50%",transform:"translateY(-50%)",color:"#6b6b8a",fontSize:14}}>{d.currency}</span>
+        <input type="number" value={d.balance} onChange={e=>setD(x=>({...x,balance:e.target.value}))} placeholder="0.00" style={{width:"100%",padding:"16px 18px 16px 52px",borderRadius:14,fontSize:22,fontFamily:"JetBrains Mono"}}/>
+      </div>
+      <p style={{fontSize:12,color:"#6b6b8a",marginTop:12}}>Reference only — not connected to your bank yet.</p>
+    </div>,
+    /* 5 income */
+    <div style={{padding:"20px 0"}}>
+      <h2 style={{fontFamily:"Syne",fontSize:26,fontWeight:700,marginBottom:8}}>Monthly income</h2>
+      <p style={{color:"#6b6b8a",fontSize:14,marginBottom:20}}>Used to calculate your daily safe-to-spend limit</p>
+      <div style={{position:"relative",marginBottom:16}}>
+        <span style={{position:"absolute",left:16,top:"50%",transform:"translateY(-50%)",color:"#6b6b8a",fontSize:14}}>{d.currency}</span>
+        <input type="number" value={d.income} onChange={e=>setD(x=>({...x,income:e.target.value}))} placeholder="0.00" style={{width:"100%",padding:"16px 18px 16px 52px",borderRadius:14,fontSize:22,fontFamily:"JetBrains Mono"}}/>
+      </div>
+      <div style={{fontSize:14,fontWeight:500,marginBottom:10}}>Frequency</div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+        {FREQS.map(f=>(
+          <button key={f} onClick={()=>setD(x=>({...x,freq:f}))} style={{padding:"8px 16px",borderRadius:20,fontSize:13,fontWeight:500,background:d.freq===f?"rgba(99,102,241,.2)":"rgba(255,255,255,.04)",border:d.freq===f?"1px solid #6366f1":"1px solid rgba(255,255,255,.08)",color:d.freq===f?"#6366f1":"#6b6b8a",transition:"all .2s"}}>{f}</button>
+        ))}
+      </div>
+    </div>,
+    /* 6 goals */
+    <div style={{padding:"20px 0"}}>
+      <h2 style={{fontFamily:"Syne",fontSize:26,fontWeight:700,marginBottom:8}}>Financial goals</h2>
+      <p style={{color:"#6b6b8a",fontSize:14,marginBottom:24}}>Pick all that apply — we'll customize your plan</p>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+        {GLIST.map(([ic,lb])=>{
+          const sel=d.goals.includes(lb);
+          return(
+            <button key={lb} onClick={()=>setD(x=>({...x,goals:sel?x.goals.filter(g=>g!==lb):[...x.goals,lb]}))} style={{background:sel?"rgba(99,102,241,.15)":"rgba(255,255,255,.04)",border:sel?"1px solid rgba(99,102,241,.4)":"1px solid rgba(255,255,255,.06)",borderRadius:16,padding:"16px 12px",display:"flex",flexDirection:"column",alignItems:"center",gap:8,transition:"all .2s"}}>
+              <span style={{fontSize:28}}>{ic}</span>
+              <span style={{fontSize:13,fontWeight:500,color:sel?"#6366f1":"#f0f0ff"}}>{lb}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>,
+    /* 7 done */
+    <div style={{textAlign:"center",padding:"40px 0"}}>
+      <div className="si" style={{fontSize:76,marginBottom:20}}>🎉</div>
+      <h2 style={{fontFamily:"Syne",fontSize:28,fontWeight:800,marginBottom:12}}>You're all set{d.name?`, ${d.name}`:""}!</h2>
+      <p style={{color:"#6b6b8a",fontSize:15,marginBottom:28,lineHeight:1.65}}>Your AI financial coach is ready.<br/>Let's start building better money habits.</p>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:8}}>
+        {[["⚡","100 XP","Welcome bonus"],["🪙","50 Coins","First step reward"],["🔥","Streak","Ready to start"],["🏆","Rookie","Starting rank"]].map(([ic,v,l])=>(
+          <div key={l} style={{background:"rgba(99,102,241,.08)",border:"1px solid rgba(99,102,241,.15)",borderRadius:16,padding:16,textAlign:"center"}}>
+            <div style={{fontSize:24,marginBottom:4}}>{ic}</div>
+            <div style={{fontWeight:700,color:"#6366f1",fontFamily:"Syne",fontSize:16}}>{v}</div>
+            <div style={{fontSize:11,color:"#6b6b8a"}}>{l}</div>
+          </div>
+        ))}
+      </div>
+    </div>,
+  ];
+
+  return(
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",padding:20}}>
+      <div style={{marginBottom:28}}>
+        <div style={{display:"flex",justifyContent:"space-between",marginBottom:7,fontSize:12,color:"#6b6b8a"}}>
+          <span>Step {step+1} of {OB_STEPS}</span><span>{Math.round((step/(OB_STEPS-1))*100)}%</span>
+        </div>
+        <div style={{height:4,background:"rgba(255,255,255,.06)",borderRadius:2,overflow:"hidden"}}>
+          <div style={{height:"100%",width:`${(step/(OB_STEPS-1))*100}%`,background:"linear-gradient(90deg,#6366f1,#a855f7)",borderRadius:2,transition:"width .4s ease"}}/>
+        </div>
+        <div style={{display:"flex",gap:4,marginTop:9}}>
+          {Array.from({length:OB_STEPS}).map((_,i)=>(
+            <div key={i} style={{flex:1,height:3,borderRadius:2,background:i<=step?"#6366f1":"rgba(255,255,255,.06)",transition:"background .3s"}}/>
+          ))}
+        </div>
+      </div>
+      <div style={{flex:1,overflowY:"auto"}}>{steps[step]}</div>
+      <div style={{display:"flex",gap:12,paddingBottom:16,paddingTop:12}}>
+        {step>0&&<button onClick={prev} className="btn-g" style={{flex:1,padding:14,borderRadius:14,fontSize:15}}>← Back</button>}
+        <button onClick={next} className="btn-p" style={{flex:2,padding:14,borderRadius:14,fontSize:15}}>
+          {step===OB_STEPS-1?"Launch SAVVY 🚀":"Continue →"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── NAV ─── */
+const NAV=[
+  {k:"dashboard",ic:"⬡",lb:"Home"},
+  {k:"transactions",ic:"↕",lb:"Activity"},
+  {k:"goals",ic:"◎",lb:"Goals"},
+  {k:"ai",ic:"✦",lb:"AI"},
+  {k:"analytics",ic:"∿",lb:"Stats"},
+  {k:"more",ic:"⋯",lb:"More"},
+];
+
+function BottomNav({active,set}){
+  return(
+    <div className="glass-heavy" style={{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:500,display:"flex",justifyContent:"space-around",padding:"10px 0 20px",zIndex:100,borderTop:"1px solid rgba(255,255,255,.06)"}}>
+      {NAV.map(n=>(
+        <button key={n.k} onClick={()=>set(n.k)} style={{background:"none",border:"none",display:"flex",flexDirection:"column",alignItems:"center",gap:4,padding:"4px 10px",color:active===n.k?"#6366f1":"#6b6b8a",transition:"color .2s",position:"relative"}}>
+          <span style={{fontSize:19,lineHeight:1,filter:active===n.k?"drop-shadow(0 0 6px #6366f1)":"none",transform:active===n.k?"scale(1.18)":"scale(1)",transition:"transform .2s,filter .2s"}}>{n.ic}</span>
+          <span style={{fontSize:10,fontWeight:600,letterSpacing:".04em"}}>{n.lb}</span>
+          {active===n.k&&<div style={{width:4,height:4,borderRadius:"50%",background:"#6366f1",position:"absolute",bottom:-8}}/>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ─── DASHBOARD ─── */
+function Dashboard({onNav}){
+  const [confetti,setConfetti]=useState(false);
+  const wMax=Math.max(...WEEKLY);
+  const DAYS=["M","T","W","T","F","S","S"];
+  return(
+    <div style={{paddingBottom:100}}>
+      {confetti&&<Confetti onDone={()=>setConfetti(false)}/>}
+      <div className="orb" style={{width:300,height:300,background:"#6366f1",top:-80,right:-80,opacity:.08}}/>
+
+      {/* Header */}
+      <div style={{padding:"52px 20px 0",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <div>
+          <div style={{fontSize:13,color:"#6b6b8a",marginBottom:2}}>Good morning,</div>
+          <h2 style={{fontFamily:"Syne",fontSize:24,fontWeight:700}}>{U.avatar} {U.name}</h2>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <div style={{textAlign:"right"}}>
+            <div style={{fontSize:11,color:"#6366f1",fontWeight:700,letterSpacing:".05em"}}>LVL {U.level}</div>
+            <div style={{fontSize:10,color:"#6b6b8a"}}>{U.xp}/{U.xpMax} XP</div>
+          </div>
+          <div style={{width:44,height:44,borderRadius:12,background:"linear-gradient(135deg,#6366f1,#a855f7)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,boxShadow:"0 4px 16px rgba(99,102,241,.45)"}}>{U.avatar}</div>
+        </div>
+      </div>
+      <div style={{padding:"8px 20px 0"}}><MiniBar value={U.xp} max={U.xpMax}/></div>
+
+      {/* Balance Card */}
+      <div style={{padding:"20px 20px 0"}}>
+        <div className="neon-card" style={{background:"linear-gradient(135deg,#13132a,#1a1a35)",border:"1px solid rgba(99,102,241,.22)",borderRadius:28,padding:"26px 24px",position:"relative",overflow:"hidden"}}>
+          <div style={{position:"absolute",top:-20,right:-20,width:150,height:150,borderRadius:"50%",background:"rgba(99,102,241,.07)",filter:"blur(30px)"}}/>
+          <div style={{fontSize:11,color:"rgba(255,255,255,.4)",letterSpacing:".1em",marginBottom:10}}>TOTAL BALANCE</div>
+          <div style={{fontFamily:"Syne",fontSize:40,fontWeight:800,marginBottom:4,letterSpacing:"-.02em"}}>
+            SAR 12,480<span style={{fontSize:18,color:"#6b6b8a"}}>.50</span>
+          </div>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:20}}>
+            <Badge color="#22d3a5" soft>↑ +8.4%</Badge>
+            <span style={{fontSize:12,color:"#6b6b8a"}}>vs last month</span>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+            {[["💵","Cash","SAR 840"],["🏦","Bank","SAR 9,640"],["🔒","Savings","SAR 2,000"]].map(([ic,lb,v])=>(
+              <div key={lb} style={{background:"rgba(255,255,255,.04)",borderRadius:14,padding:"12px 10px"}}>
+                <div style={{fontSize:16,marginBottom:4}}>{ic}</div>
+                <div style={{fontSize:9,color:"rgba(255,255,255,.4)",marginBottom:2}}>{lb}</div>
+                <div style={{fontSize:12,fontWeight:600,fontFamily:"JetBrains Mono"}}>{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Safe to Spend */}
+      <div style={{padding:"14px 20px 0"}}>
+        <div onClick={()=>setConfetti(true)} style={{background:"rgba(34,211,165,.08)",border:"1px solid rgba(34,211,165,.2)",borderRadius:22,padding:"18px 22px",display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer",transition:"transform .2s"}}>
+          <div>
+            <div style={{fontSize:10,color:"#22d3a5",fontWeight:700,letterSpacing:".08em",marginBottom:4}}>🛡️ SAFE TO SPEND TODAY</div>
+            <div style={{fontFamily:"Syne",fontSize:30,fontWeight:800,color:"#22d3a5"}}>SAR 182</div>
+            <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>of SAR 220 daily budget</div>
+          </div>
+          <div style={{textAlign:"center"}}>
+            <div style={{fontSize:10,color:"#6b6b8a",marginBottom:4}}>USED</div>
+            <div style={{fontFamily:"JetBrains Mono",fontSize:20,fontWeight:700,color:"#fbbf24"}}>17%</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Grid */}
+      <div style={{padding:"14px 20px 0"}}>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:11}}>
+          {[
+            {lb:"Income Today",v:"SAR 0",ic:"📈",c:"#22d3a5",s:"SAR 5,500/mo"},
+            {lb:"Spent Today",v:"SAR 67.50",ic:"📉",c:"#f43f5e",s:"SAR 2,670/mo"},
+            {lb:"Savings",v:"SAR 2,000",ic:"🏆",c:"#6366f1",s:"+12% this month"},
+            {lb:"Streak 🔥",v:"7 days",ic:"",c:"#fbbf24",s:"Best: 12 days"},
+          ].map((s,i)=>(
+            <div key={i} className="card au" style={{animationDelay:`${.1+i*.07}s`,opacity:0,animationFillMode:"forwards"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8}}>
+                <span style={{fontSize:11,color:"#6b6b8a",fontWeight:500}}>{s.lb}</span>
+                <span style={{fontSize:18}}>{s.ic}</span>
+              </div>
+              <div style={{fontFamily:"Syne",fontSize:19,fontWeight:700,color:s.c,marginBottom:2}}>{s.v}</div>
+              <div style={{fontSize:11,color:"#6b6b8a"}}>{s.s}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Weekly Chart */}
+      <div style={{padding:"16px 20px 0"}}>
+        <div className="card">
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+            <div>
+              <div style={{fontWeight:600,fontSize:15}}>Weekly Spending</div>
+              <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>SAR {WEEKLY.reduce((a,b)=>a+b,0).toLocaleString()} total</div>
+            </div>
+            <Badge color="#6366f1" soft>SAR/day</Badge>
+          </div>
+          <div style={{display:"flex",alignItems:"flex-end",gap:8,height:80}}>
+            {WEEKLY.map((v,i)=>(
+              <div key={i} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:4,height:"100%"}}>
+                <div style={{flex:1,width:"100%",display:"flex",alignItems:"flex-end"}}>
+                  <div className="bar" style={{width:"100%",height:`${(v/wMax)*100}%`,borderRadius:"4px 4px 0 0",background:i===6?"linear-gradient(180deg,#6366f1,#8b5cf6)":"rgba(99,102,241,.25)",animationDelay:`${.3+i*.07}s`,opacity:0,animationFillMode:"forwards",boxShadow:i===6?"0 0 12px rgba(99,102,241,.4)":"none"}}/>
+                </div>
+                <span style={{fontSize:9,color:"#6b6b8a"}}>{DAYS[i]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* AI Insight */}
+      <div style={{padding:"14px 20px 0"}}>
+        <div onClick={()=>onNav("ai")} style={{background:"linear-gradient(135deg,rgba(99,102,241,.1),rgba(168,85,247,.07))",border:"1px solid rgba(99,102,241,.2)",borderRadius:20,padding:"18px 20px",cursor:"pointer",transition:"transform .2s"}}>
+          <div style={{display:"flex",gap:12,alignItems:"flex-start"}}>
+            <div style={{width:36,height:36,borderRadius:10,background:"linear-gradient(135deg,#6366f1,#a855f7)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0}}>✦</div>
+            <div>
+              <div style={{fontSize:10,color:"#6366f1",fontWeight:700,letterSpacing:".06em",marginBottom:5}}>AI INSIGHT</div>
+              <div style={{fontSize:14,lineHeight:1.55}}>You spent <strong style={{color:"#fbbf24"}}>34% more</strong> on food this week. Cutting fast food by 2× could save <strong style={{color:"#22d3a5"}}>SAR 340/month</strong>.</div>
+              <div style={{fontSize:12,color:"#6366f1",marginTop:8,fontWeight:500}}>Ask your AI coach →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Transactions */}
+      <div style={{padding:"18px 20px 0"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+          <span style={{fontWeight:600,fontSize:16}}>Recent Activity</span>
+          <span onClick={()=>onNav("transactions")} style={{fontSize:13,color:"#6366f1",cursor:"pointer",fontWeight:500}}>See all →</span>
+        </div>
+        <div className="card" style={{padding:0}}>
+          {TXS.slice(0,5).map(t=>(
+            <div key={t.id} className="tx-row" style={{padding:"13px 18px"}}>
+              <div style={{width:42,height:42,borderRadius:12,background:`${t.color}18`,border:`1px solid ${t.color}28`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,marginRight:14,flexShrink:0}}>{t.icon}</div>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:500,fontSize:14}}>{t.name}</div>
+                <div style={{fontSize:11,color:"#6b6b8a",marginTop:2}}>{t.date}</div>
+              </div>
+              <div style={{fontFamily:"JetBrains Mono",fontSize:14,fontWeight:600,color:t.amount>0?"#22d3a5":"#f0f0ff"}}>
+                {t.amount>0?"+":""}SAR {Math.abs(t.amount).toFixed(2)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Goals Preview */}
+      <div style={{padding:"18px 20px 0"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+          <span style={{fontWeight:600,fontSize:16}}>Active Goals</span>
+          <span onClick={()=>onNav("goals")} style={{fontSize:13,color:"#6366f1",cursor:"pointer",fontWeight:500}}>See all →</span>
+        </div>
+        <div style={{display:"flex",gap:12,overflowX:"auto",paddingBottom:4}}>
+          {GOALS.filter(g=>!g.done).map(g=>(
+            <div key={g.id} style={{minWidth:175,background:"#12121d",border:"1px solid rgba(255,255,255,.06)",borderRadius:20,padding:18,flexShrink:0}}>
+              <div style={{fontSize:28,marginBottom:10}}>{g.icon}</div>
+              <div style={{fontWeight:600,fontSize:13,marginBottom:3}}>{g.name}</div>
+              <div style={{fontSize:11,color:"#6b6b8a",marginBottom:10}}>🗓 {g.deadline}</div>
+              <MiniBar value={g.saved} max={g.target} color={g.color}/>
+              <div style={{display:"flex",justifyContent:"space-between",marginTop:7}}>
+                <span style={{fontSize:11,color:"#6b6b8a"}}>SAR {(g.saved/1000).toFixed(1)}K</span>
+                <span style={{fontSize:11,fontWeight:700,color:g.color}}>{pct(g.saved,g.target)}%</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Health Score */}
+      <div style={{padding:"16px 20px 0"}}>
+        <div className="card" style={{display:"flex",alignItems:"center",gap:18}}>
+          <HealthRing score={78}/>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:600,fontSize:15,marginBottom:4}}>Financial Health Score</div>
+            <div style={{fontSize:13,color:"#6b6b8a",lineHeight:1.55,marginBottom:12}}>Your score is <strong style={{color:"#22d3a5"}}>Good</strong>. Reduce subscriptions to reach Excellent.</div>
+            {[["Savings","85%","#22d3a5"],["Spending","62%","#fbbf24"],["Goals","70%","#6366f1"]].map(([l,v,c])=>(
+              <div key={l} style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
+                <span style={{fontSize:11,color:"#6b6b8a",width:58}}>{l}</span>
+                <div style={{flex:1}}><MiniBar value={parseInt(v)} max={100} color={c}/></div>
+                <span style={{fontSize:11,fontWeight:600,color:c,width:28,textAlign:"right"}}>{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── TRANSACTIONS ─── */
+function Transactions(){
+  const [search,setSearch]=useState("");
+  const [filter,setFilter]=useState("All");
+  const [modal,setModal]=useState(false);
+  const [txs,setTxs]=useState(TXS);
+  const [form,setForm]=useState({name:"",amount:"",cat:"Food",type:"expense"});
+
+  const CATS=["All","Income","Food","Subscriptions","Shopping","Health"];
+  const shown=txs.filter(t=>(filter==="All"||t.cat===filter)&&t.name.toLowerCase().includes(search.toLowerCase()));
+  const totalIn=txs.filter(t=>t.amount>0).reduce((a,t)=>a+t.amount,0);
+  const totalOut=txs.filter(t=>t.amount<0).reduce((a,t)=>a+Math.abs(t.amount),0);
+
+  const addTx=()=>{
+    if(!form.name||!form.amount)return;
+    const amt=form.type==="expense"?-Math.abs(+form.amount):Math.abs(+form.amount);
+    const icons={Food:"🍔",Subscriptions:"📱",Shopping:"🛍️",Health:"💊",Income:"💰",Other:"💸"};
+    const colors={Food:"#f97316",Subscriptions:"#a855f7",Shopping:"#6366f1",Health:"#22d3ee",Income:"#22d3a5",Other:"#6b6b8a"};
+    setTxs(t=>[{id:Date.now(),name:form.name,cat:form.cat,icon:icons[form.cat]||"💸",amount:amt,date:"Just now",color:colors[form.cat]||"#6b6b8a"},...t]);
+    setForm({name:"",amount:"",cat:"Food",type:"expense"});
+    setModal(false);
+  };
+
+  return(
+    <div style={{paddingBottom:100}}>
+      <div style={{padding:"52px 20px 0",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <div>
+          <div style={{fontFamily:"Syne",fontSize:22,fontWeight:700}}>Activity</div>
+          <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>All transactions</div>
+        </div>
+        <button onClick={()=>setModal(true)} className="btn-p" style={{padding:"9px 18px",borderRadius:11,fontSize:13}}>+ Add</button>
+      </div>
+
+      <div style={{padding:"14px 20px 0",display:"grid",gridTemplateColumns:"1fr 1fr",gap:11}}>
+        <div style={{background:"rgba(34,211,165,.08)",border:"1px solid rgba(34,211,165,.15)",borderRadius:16,padding:16}}>
+          <div style={{fontSize:10,color:"#22d3a5",marginBottom:4,fontWeight:700}}>↑ INCOME</div>
+          <div style={{fontFamily:"Syne",fontSize:21,fontWeight:700,color:"#22d3a5"}}>SAR {totalIn.toLocaleString()}</div>
+        </div>
+        <div style={{background:"rgba(244,63,94,.08)",border:"1px solid rgba(244,63,94,.15)",borderRadius:16,padding:16}}>
+          <div style={{fontSize:10,color:"#f43f5e",marginBottom:4,fontWeight:700}}>↓ SPENT</div>
+          <div style={{fontFamily:"Syne",fontSize:21,fontWeight:700,color:"#f43f5e"}}>SAR {totalOut.toFixed(2)}</div>
+        </div>
+      </div>
+
+      <div style={{padding:"12px 20px 0",position:"relative"}}>
+        <span style={{position:"absolute",left:36,top:"50%",transform:"translateY(-50%)",color:"#6b6b8a",fontSize:15}}>🔍</span>
+        <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search transactions..." style={{width:"100%",padding:"13px 16px 13px 42px",borderRadius:14,fontSize:14}}/>
+      </div>
+
+      <div style={{padding:"10px 0 0",overflowX:"auto"}}>
+        <div style={{display:"flex",gap:8,padding:"0 20px"}}>
+          {CATS.map(c=>(
+            <button key={c} onClick={()=>setFilter(c)} style={{padding:"7px 16px",borderRadius:20,fontSize:12,fontWeight:500,whiteSpace:"nowrap",background:filter===c?"#6366f1":"rgba(255,255,255,.04)",border:filter===c?"1px solid #6366f1":"1px solid rgba(255,255,255,.06)",color:filter===c?"#fff":"#6b6b8a",transition:"all .2s"}}>{c}</button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{padding:"14px 20px 0"}}>
+        {shown.map((t,i)=>(
+          <div key={t.id} className="tx-row au" style={{animationDelay:`${i*.04}s`,opacity:0,animationFillMode:"forwards"}}>
+            <div style={{width:46,height:46,borderRadius:14,background:`${t.color}15`,border:`1px solid ${t.color}25`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,marginRight:14,flexShrink:0}}>{t.icon}</div>
+            <div style={{flex:1}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <span style={{fontWeight:500,fontSize:15}}>{t.name}</span>
+                <span style={{fontFamily:"JetBrains Mono",fontSize:15,fontWeight:700,color:t.amount>0?"#22d3a5":"#f0f0ff"}}>
+                  {t.amount>0?"+":""}SAR {Math.abs(t.amount).toFixed(2)}
+                </span>
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>
+                <span style={{fontSize:11,padding:"3px 10px",borderRadius:20,background:`${t.color}15`,color:t.color,fontWeight:500}}>{t.cat}</span>
+                <span style={{fontSize:11,color:"#6b6b8a"}}>{t.date}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+        {shown.length===0&&<div style={{textAlign:"center",padding:"40px 0",color:"#6b6b8a"}}><div style={{fontSize:38,marginBottom:10}}>🔍</div>No results</div>}
+      </div>
+
+      {modal&&(
+        <div onClick={()=>setModal(false)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,.75)",zIndex:200,display:"flex",alignItems:"flex-end"}}>
+          <div onClick={e=>e.stopPropagation()} className="glass-heavy" style={{width:"100%",maxWidth:500,margin:"0 auto",borderRadius:"26px 26px 0 0",padding:28,animation:"slide-up .3s ease"}}>
+            <div style={{textAlign:"center",marginBottom:22}}>
+              <div style={{width:38,height:4,background:"rgba(255,255,255,.18)",borderRadius:2,margin:"0 auto 14px"}}/>
+              <h3 style={{fontFamily:"Syne",fontSize:20,fontWeight:700}}>Add Transaction</h3>
+            </div>
+            <div style={{display:"flex",gap:8,marginBottom:14}}>
+              {["expense","income"].map(t=>(
+                <button key={t} onClick={()=>setForm(f=>({...f,type:t}))} style={{flex:1,padding:"10px",borderRadius:12,fontSize:14,fontWeight:600,background:form.type===t?(t==="expense"?"rgba(244,63,94,.12)":"rgba(34,211,165,.1)"):"rgba(255,255,255,.04)",border:form.type===t?`1px solid ${t==="expense"?"#f43f5e40":"#22d3a540"}`:"1px solid rgba(255,255,255,.06)",color:form.type===t?(t==="expense"?"#f43f5e":"#22d3a5"):"#6b6b8a",transition:"all .2s"}}>
+                  {t==="expense"?"↓ Expense":"↑ Income"}
+                </button>
+              ))}
+            </div>
+            <div style={{display:"flex",flexDirection:"column",gap:11,marginBottom:18}}>
+              <input placeholder="Description" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} style={{width:"100%",padding:"13px 16px",borderRadius:12,fontSize:15}}/>
+              <input type="number" placeholder="Amount" value={form.amount} onChange={e=>setForm(f=>({...f,amount:e.target.value}))} style={{width:"100%",padding:"13px 16px",borderRadius:12,fontSize:15,fontFamily:"JetBrains Mono"}}/>
+              <select value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))} style={{width:"100%",padding:"13px 16px",borderRadius:12,fontSize:15}}>
+                {["Food","Subscriptions","Shopping","Health","Transport","Entertainment"].map(c=><option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <button onClick={addTx} className="btn-p" style={{width:"100%",padding:14,borderRadius:14,fontSize:15}}>Add Transaction ✓</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── GOALS ─── */
+function Goals(){
+  const [open,setOpen]=useState(null);
+  return(
+    <div style={{paddingBottom:100}}>
+      <div style={{padding:"52px 20px 0",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <div>
+          <div style={{fontFamily:"Syne",fontSize:22,fontWeight:700}}>Goals</div>
+          <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>Track your financial dreams</div>
+        </div>
+        <button className="btn-p" style={{padding:"9px 18px",borderRadius:11,fontSize:13}}>+ New</button>
+      </div>
+
+      <div style={{padding:"14px 20px 0"}}>
+        <div style={{background:"linear-gradient(135deg,rgba(99,102,241,.1),rgba(168,85,247,.07))",border:"1px solid rgba(99,102,241,.15)",borderRadius:22,padding:"18px 22px",display:"flex",justifyContent:"space-around"}}>
+          {[["3","Active"],["1","Completed"],["SAR 15K","Total Saved"]].map(([v,l])=>(
+            <div key={l} style={{textAlign:"center"}}>
+              <div style={{fontFamily:"Syne",fontSize:22,fontWeight:700,color:"#6366f1"}}>{v}</div>
+              <div style={{fontSize:11,color:"#6b6b8a",marginTop:2}}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{padding:"14px 20px 0",display:"flex",flexDirection:"column",gap:13}}>
+        {GOALS.map((g,i)=>{
+          const p=pct(g.saved,g.target);
+          const isOpen=open===g.id;
+          return(
+            <div key={g.id} className="card" style={{borderRadius:20,padding:22,cursor:"pointer",border:`1px solid ${isOpen?g.color+"30":"rgba(255,255,255,.06)"}`}} onClick={()=>setOpen(isOpen?null:g.id)}>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
+                <div style={{display:"flex",alignItems:"center",gap:14}}>
+                  <div style={{width:52,height:52,borderRadius:16,background:`${g.color}18`,border:`1px solid ${g.color}28`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:26}}>{g.icon}</div>
+                  <div>
+                    <div style={{fontWeight:600,fontSize:16}}>{g.name}</div>
+                    <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>🗓 {g.deadline}</div>
+                  </div>
+                </div>
+                <div style={{textAlign:"right"}}>
+                  <div style={{fontFamily:"Syne",fontSize:22,fontWeight:800,color:g.color}}>{p}%</div>
+                  {g.done&&<Badge color="#22d3a5">✓ Done</Badge>}
+                </div>
+              </div>
+              <div style={{marginBottom:10}}><MiniBar value={g.saved} max={g.target} color={g.done?"#22d3a5":g.color} h={5}/></div>
+              <div style={{display:"flex",justifyContent:"space-between",fontSize:13}}>
+                <span style={{color:"#6b6b8a"}}>SAR {g.saved.toLocaleString()} saved</span>
+                <span style={{color:"#6b6b8a"}}>of SAR {g.target.toLocaleString()}</span>
+              </div>
+              {isOpen&&(
+                <div style={{borderTop:"1px solid rgba(255,255,255,.06)",marginTop:16,paddingTop:16,animation:"fade-up .25s ease"}}>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:14}}>
+                    {[["Remaining","SAR "+(g.target-g.saved).toLocaleString()],["Monthly auto","SAR 400"],["AI projection","On track ✓"],["Next milestone","75% 🎯"]].map(([l,v])=>(
+                      <div key={l} style={{background:"rgba(255,255,255,.04)",borderRadius:12,padding:12}}>
+                        <div style={{fontSize:10,color:"#6b6b8a",marginBottom:2}}>{l}</div>
+                        <div style={{fontSize:13,fontWeight:600}}>{v}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <button className="btn-p" style={{width:"100%",padding:"12px",borderRadius:12,fontSize:14}}>Add Funds →</button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ─── AI COACH ─── */
+function AICoach(){
+  const [msgs,setMsgs]=useState([
+    {role:"assistant",text:"Hey 👋 I'm your SAVVY AI financial coach. I've analysed your spending and I'm ready to help you save smarter. What would you like to explore?"}
+  ]);
+  const [input,setInput]=useState("");
+  const [loading,setLoading]=useState(false);
+  const endRef=useRef(null);
+  const QUICK=["Can I afford SAR 500 now?","How can I save more?","Analyse my subscriptions","What's my spending pattern?"];
+
+  useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"})},[msgs]);
+
+  const send=async(msg)=>{
+    const t=(msg||input).trim();
+    if(!t||loading)return;
+    setInput("");
+    const newMsgs=[...msgs,{role:"user",text:t}];
+    setMsgs(newMsgs);
+    setLoading(true);
+    try{
+      const r=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          model:"claude-sonnet-4-20250514",
+          max_tokens:1000,
+          system:`You are SAVVY, a premium AI financial coach. User: Hamza.
+Profile: Balance SAR 12,480 | Income SAR 5,500/mo | Spent SAR 2,670/mo | Savings SAR 2,000 | Streak 7 days | Health Score 78/100 | Top spend: Food 32%, Shopping 22%, Subscriptions 16% | Goals: MacBook 48%, Emergency Fund 61%, Bali 30% | Subscriptions total SAR 392.99/mo | Safe to spend today SAR 182.
+Be concise, specific, motivating. Use numbers. Max 100 words.`,
+          messages:newMsgs.map(m=>({role:m.role,content:m.text})),
+        })
+      });
+      const d=await r.json();
+      setMsgs(m=>[...m,{role:"assistant",text:d?.content?.[0]?.text||"Try again in a moment."}]);
+    }catch{
+      setMsgs(m=>[...m,{role:"assistant",text:"Connection issue — check your internet and try again."}]);
+    }
+    setLoading(false);
+  };
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",height:"100vh",paddingBottom:80}}>
+      {/* Header */}
+      <div style={{padding:"52px 20px 14px",background:"rgba(5,5,8,.9)",backdropFilter:"blur(20px)",borderBottom:"1px solid rgba(255,255,255,.05)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:14}}>
+          <div style={{width:48,height:48,borderRadius:15,background:"linear-gradient(135deg,#6366f1,#a855f7)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,boxShadow:"0 0 0 3px rgba(99,102,241,.25),0 4px 20px rgba(99,102,241,.4)"}}>✦</div>
+          <div>
+            <div style={{fontFamily:"Syne",fontSize:19,fontWeight:700}}>SAVVY AI Coach</div>
+            <div style={{display:"flex",alignItems:"center",gap:6,marginTop:2}}>
+              <div style={{width:7,height:7,borderRadius:"50%",background:"#22d3a5",animation:"pulse-glow 2s ease-in-out infinite"}}/>
+              <span style={{fontSize:12,color:"#22d3a5"}}>Online · Analysing your finances</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Messages */}
+      <div style={{flex:1,overflowY:"auto",padding:"16px 20px"}}>
+        {msgs.map((m,i)=>(
+          <div key={i} style={{display:"flex",justifyContent:m.role==="user"?"flex-end":"flex-start",marginBottom:14,animation:"fade-up .3s ease"}}>
+            {m.role==="assistant"&&(
+              <div style={{width:28,height:28,borderRadius:8,background:"linear-gradient(135deg,#6366f1,#a855f7)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,marginRight:10,flexShrink:0,marginTop:2}}>✦</div>
+            )}
+            <div style={{
+              maxWidth:"84%",padding:"13px 17px",fontSize:14,lineHeight:1.6,
+              background:m.role==="assistant"?"linear-gradient(135deg,rgba(99,102,241,.13),rgba(168,85,247,.08))":"linear-gradient(135deg,rgba(34,211,165,.1),rgba(34,211,238,.07))",
+              border:m.role==="assistant"?"1px solid rgba(99,102,241,.2)":"1px solid rgba(34,211,165,.2)",
+              borderRadius:m.role==="assistant"?"18px 18px 18px 4px":"18px 18px 4px 18px",
+            }}>{m.text}</div>
+          </div>
+        ))}
+        {loading&&(
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14}}>
+            <div style={{width:28,height:28,borderRadius:8,background:"linear-gradient(135deg,#6366f1,#a855f7)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14}}>✦</div>
+            <div style={{padding:"14px 18px",background:"linear-gradient(135deg,rgba(99,102,241,.13),rgba(168,85,247,.08))",border:"1px solid rgba(99,102,241,.2)",borderRadius:"18px 18px 18px 4px"}}>
+              <div className="dot-ani" style={{display:"flex",gap:5,alignItems:"center"}}><span/><span/><span/></div>
+            </div>
+          </div>
+        )}
+        <div ref={endRef}/>
+      </div>
+
+      {msgs.length<3&&(
+        <div style={{padding:"6px 20px",overflowX:"auto"}}>
+          <div style={{display:"flex",gap:8}}>
+            {QUICK.map((q,i)=>(
+              <button key={i} onClick={()=>send(q)} style={{padding:"8px 14px",borderRadius:20,fontSize:12,fontWeight:500,whiteSpace:"nowrap",background:"rgba(99,102,241,.1)",border:"1px solid rgba(99,102,241,.2)",color:"#6366f1",cursor:"pointer"}}>{q}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div style={{padding:"10px 20px 18px",display:"flex",gap:10}}>
+        <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} placeholder="Ask your financial coach..." style={{flex:1,padding:"14px 18px",borderRadius:16,fontSize:15}}/>
+        <button onClick={()=>send()} disabled={!input.trim()||loading} className="btn-p" style={{width:50,height:50,borderRadius:14,fontSize:20,display:"flex",alignItems:"center",justifyContent:"center",opacity:!input.trim()||loading?.5:1}}>↑</button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── ANALYTICS ─── */
+function Analytics(){
+  const maxMonth=Math.max(...MONTHLY);
+  return(
+    <div style={{paddingBottom:100}}>
+      <div style={{padding:"52px 20px 0"}}>
+        <div style={{fontFamily:"Syne",fontSize:22,fontWeight:700}}>Analytics</div>
+        <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>Your financial story</div>
+      </div>
+
+      {/* Monthly Chart */}
+      <div style={{padding:"16px 20px 0"}}>
+        <div className="card">
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+            <div>
+              <div style={{fontWeight:600,fontSize:15}}>Monthly Spending</div>
+              <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>Jan – Jun 2025</div>
+            </div>
+            <Badge color="#6366f1" soft>SAR/mo</Badge>
+          </div>
+          <div style={{display:"flex",alignItems:"flex-end",gap:8,height:100}}>
+            {MONTHLY.map((v,i)=>(
+              <div key={i} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:6,height:"100%"}}>
+                <div style={{flex:1,width:"100%",display:"flex",alignItems:"flex-end"}}>
+                  <div className="bar" style={{width:"100%",height:`${(v/maxMonth)*100}%`,borderRadius:"6px 6px 0 0",background:i===5?"linear-gradient(180deg,#6366f1,#8b5cf6)":"rgba(99,102,241,.22)",animationDelay:`${.1+i*.08}s`,opacity:0,animationFillMode:"forwards",boxShadow:i===5?"0 0 16px rgba(99,102,241,.45)":"none"}}/>
+                </div>
+                <span style={{fontSize:9,color:"#6b6b8a"}}>{MONTHS[i]}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",marginTop:14,borderTop:"1px solid rgba(255,255,255,.06)",paddingTop:14}}>
+            <div><div style={{fontSize:11,color:"#6b6b8a"}}>Average</div><div style={{fontSize:16,fontWeight:700,fontFamily:"JetBrains Mono"}}>SAR {Math.round(MONTHLY.reduce((a,b)=>a+b)/6).toLocaleString()}</div></div>
+            <div style={{textAlign:"right"}}><div style={{fontSize:11,color:"#6b6b8a"}}>This Month</div><div style={{fontSize:16,fontWeight:700,fontFamily:"JetBrains Mono",color:"#6366f1"}}>SAR 2,670</div></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Category Breakdown */}
+      <div style={{padding:"14px 20px 0"}}>
+        <div className="card">
+          <div style={{fontWeight:600,fontSize:15,marginBottom:16}}>Category Breakdown</div>
+          {CATS.map((c,i)=>(
+            <div key={c.cat} className="au" style={{marginBottom:13,animationDelay:`${i*.07}s`,opacity:0,animationFillMode:"forwards"}}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                <div style={{display:"flex",alignItems:"center",gap:8}}>
+                  <div style={{width:9,height:9,borderRadius:3,background:c.color}}/>
+                  <span style={{fontSize:13,fontWeight:500}}>{c.cat}</span>
+                </div>
+                <div style={{display:"flex",gap:12}}>
+                  <span style={{fontSize:13,fontFamily:"JetBrains Mono"}}>SAR {c.amount}</span>
+                  <span style={{fontSize:12,color:c.color,fontWeight:700,width:28,textAlign:"right"}}>{c.pct}%</span>
+                </div>
+              </div>
+              <MiniBar value={c.amount} max={CATS[0].amount} color={c.color}/>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Heatmap */}
+      <div style={{padding:"14px 20px 0"}}>
+        <div className="card">
+          <div style={{fontWeight:600,fontSize:15,marginBottom:4}}>Spending Heatmap</div>
+          <div style={{fontSize:12,color:"#6b6b8a",marginBottom:14}}>Last 5 weeks · darker = more spending</div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:4}}>
+            {["M","T","W","T","F","S","S"].map(d=><div key={d} style={{fontSize:9,color:"#6b6b8a",textAlign:"center",marginBottom:2}}>{d}</div>)}
+            {Array.from({length:35}).map((_,i)=>{
+              const v=Math.random();
+              return <div key={i} style={{height:19,borderRadius:4,background:v>.7?"rgba(99,102,241,.7)":v>.4?"rgba(99,102,241,.38)":v>.15?"rgba(99,102,241,.18)":"rgba(255,255,255,.04)"}}/>;
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Metrics */}
+      <div style={{padding:"14px 20px 0"}}>
+        <div className="card">
+          <div style={{fontWeight:600,fontSize:15,marginBottom:14}}>Financial Metrics</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+            {[{lb:"Savings Rate",v:"36%",c:"#22d3a5",ic:"💚"},{lb:"Debt Ratio",v:"0%",c:"#22d3a5",ic:"🎯"},{lb:"Sub Burden",v:"7%",c:"#fbbf24",ic:"⚠️"},{lb:"Emergency Fund",v:"61%",c:"#6366f1",ic:"🛡️"}].map((m,i)=>(
+              <div key={i} style={{background:"rgba(255,255,255,.04)",borderRadius:16,padding:16}}>
+                <div style={{fontSize:20,marginBottom:8}}>{m.ic}</div>
+                <div style={{fontFamily:"Syne",fontSize:24,fontWeight:700,color:m.c}}>{m.v}</div>
+                <div style={{fontSize:11,color:"#6b6b8a",marginTop:2}}>{m.lb}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── MORE ─── */
+function More(){
+  const [tab,setTab]=useState("xp");
+  const [challenges,setChallenges]=useState(CHALLENGES);
+  const TABS=[["xp","🏆 XP"],["subs","💳 Subs"],["challenges","⚡ Challenges"],["leaderboard","📊 Ranks"]];
+
+  return(
+    <div style={{paddingBottom:100}}>
+      <div style={{padding:"52px 20px 0"}}>
+        <div style={{fontFamily:"Syne",fontSize:22,fontWeight:700}}>Explore</div>
+        <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>More features</div>
+      </div>
+
+      <div style={{padding:"12px 0 0",overflowX:"auto"}}>
+        <div style={{display:"flex",gap:8,padding:"0 20px"}}>
+          {TABS.map(([k,l])=>(
+            <button key={k} onClick={()=>setTab(k)} style={{padding:"8px 16px",borderRadius:20,fontSize:12,fontWeight:600,whiteSpace:"nowrap",background:tab===k?"#6366f1":"rgba(255,255,255,.04)",border:tab===k?"1px solid #6366f1":"1px solid rgba(255,255,255,.06)",color:tab===k?"#fff":"#6b6b8a",transition:"all .2s"}}>{l}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* XP / Gamification */}
+      {tab==="xp"&&(
+        <div style={{padding:"14px 20px 0"}}>
+          <div style={{background:"linear-gradient(135deg,#13132a,#1e1340)",border:"1px solid rgba(99,102,241,.2)",borderRadius:24,padding:"22px 20px",marginBottom:14}}>
+            <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:18}}>
+              <div style={{width:62,height:62,borderRadius:18,background:"linear-gradient(135deg,#6366f1,#a855f7)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:30,boxShadow:"0 8px 24px rgba(99,102,241,.4)"}}>{U.avatar}</div>
+              <div style={{flex:1}}>
+                <div style={{fontFamily:"Syne",fontSize:19,fontWeight:700}}>{U.name}</div>
+                <div style={{fontSize:13,color:"#6366f1",fontWeight:600}}>🏅 {U.rank}</div>
+              </div>
+              <div style={{textAlign:"center"}}>
+                <div style={{fontFamily:"Syne",fontSize:30,fontWeight:800,color:"#fbbf24"}}>{U.level}</div>
+                <div style={{fontSize:10,color:"#6b6b8a"}}>LEVEL</div>
+              </div>
+            </div>
+            <div style={{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:6}}>
+              <span style={{color:"#6b6b8a"}}>XP to next level</span>
+              <span style={{color:"#6366f1",fontWeight:600}}>{U.xp} / {U.xpMax}</span>
+            </div>
+            <div style={{height:6,background:"rgba(255,255,255,.06)",borderRadius:3,overflow:"hidden"}}>
+              <div style={{height:"100%",width:`${pct(U.xp,U.xpMax)}%`,background:"linear-gradient(90deg,#6366f1,#a855f7)",borderRadius:3,transition:"width 1s ease"}}/>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginTop:18}}>
+              {[["🪙",U.coins,"Coins"],["🔥",U.streak+" d","Streak"],["⚡",U.xp,"Total XP"]].map(([ic,v,l])=>(
+                <div key={l} style={{background:"rgba(255,255,255,.05)",borderRadius:14,padding:"12px 8px",textAlign:"center"}}>
+                  <div style={{fontSize:20,marginBottom:4}}>{ic}</div>
+                  <div style={{fontWeight:700,fontSize:15,fontFamily:"Syne"}}>{v}</div>
+                  <div style={{fontSize:10,color:"#6b6b8a"}}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{fontWeight:600,fontSize:15,marginBottom:12}}>Achievements</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:11}}>
+            {ACHS.map((a,i)=>(
+              <div key={a.id} className="au" style={{animationDelay:`${i*.07}s`,opacity:0,animationFillMode:"forwards",background:a.earned?`${a.color}10`:"rgba(255,255,255,.03)",border:a.earned?`1px solid ${a.color}25`:"1px solid rgba(255,255,255,.06)",borderRadius:18,padding:16,transition:"all .2s",opacity:a.earned?undefined:.45}}>
+                <div style={{width:50,height:50,borderRadius:14,background:a.earned?`${a.color}20`:"rgba(255,255,255,.05)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,marginBottom:10,position:"relative"}}>
+                  {a.icon}
+                  {a.earned&&<div style={{position:"absolute",top:-4,right:-4,width:18,height:18,borderRadius:"50%",background:"#22d3a5",border:"2px solid #050508",display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,color:"#fff"}}>✓</div>}
+                </div>
+                <div style={{fontWeight:600,fontSize:13,marginBottom:3}}>{a.name}</div>
+                <div style={{fontSize:11,color:"#6b6b8a",lineHeight:1.4}}>{a.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Subscriptions */}
+      {tab==="subs"&&(
+        <div style={{padding:"14px 20px 0"}}>
+          <div style={{background:"rgba(244,63,94,.08)",border:"1px solid rgba(244,63,94,.18)",borderRadius:22,padding:"18px 20px",marginBottom:14,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div>
+              <div style={{fontSize:10,color:"#f43f5e",fontWeight:700,letterSpacing:".08em",marginBottom:6}}>TOTAL SUBSCRIPTIONS</div>
+              <div style={{fontFamily:"Syne",fontSize:30,fontWeight:800,color:"#f43f5e"}}>SAR {SUBS.reduce((a,s)=>a+s.amount,0).toFixed(2)}</div>
+              <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>per month · {SUBS.length} active</div>
+            </div>
+            <div style={{textAlign:"center"}}>
+              <div style={{fontSize:10,color:"#6b6b8a",marginBottom:4}}>% of Income</div>
+              <div style={{fontFamily:"Syne",fontSize:24,fontWeight:700,color:"#fbbf24"}}>{Math.round((SUBS.reduce((a,s)=>a+s.amount,0)/U.monthlyIncome)*100)}%</div>
+            </div>
+          </div>
+          <div style={{background:"rgba(99,102,241,.08)",border:"1px solid rgba(99,102,241,.15)",borderRadius:14,padding:"13px 16px",marginBottom:14,display:"flex",gap:10}}>
+            <span>✦</span>
+            <div style={{fontSize:13,lineHeight:1.55}}><strong style={{color:"#6366f1"}}>AI Tip:</strong> Cancelling YouTube Premium saves SAR 360/year. Consider sharing plans for 40% off.</div>
+          </div>
+          {SUBS.map((s,i)=>(
+            <div key={s.name} className="card au" style={{animationDelay:`${i*.07}s`,opacity:0,animationFillMode:"forwards",display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10,borderRadius:18}}>
+              <div style={{display:"flex",alignItems:"center",gap:13}}>
+                <div style={{width:46,height:46,borderRadius:14,background:`${s.color}18`,border:`1px solid ${s.color}28`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22}}>{s.icon}</div>
+                <div>
+                  <div style={{fontWeight:600,fontSize:15}}>{s.name}</div>
+                  <div style={{fontSize:11,color:"#6b6b8a",marginTop:2}}>Next: {s.next}</div>
+                </div>
+              </div>
+              <div style={{textAlign:"right"}}>
+                <div style={{fontFamily:"JetBrains Mono",fontSize:15,fontWeight:700}}>SAR {s.amount}</div>
+                <div style={{fontSize:10,color:"#6b6b8a"}}>Monthly</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Challenges */}
+      {tab==="challenges"&&(
+        <div style={{padding:"14px 20px 0"}}>
+          {challenges.map((c,i)=>(
+            <div key={c.id} className="card au" style={{animationDelay:`${i*.09}s`,opacity:0,animationFillMode:"forwards",marginBottom:13,borderRadius:22,border:`1px solid ${c.joined?c.color+"30":"rgba(255,255,255,.06)"}`}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:c.joined?14:0}}>
+                <div style={{display:"flex",alignItems:"center",gap:12}}>
+                  <div style={{width:48,height:48,borderRadius:14,background:`${c.color}15`,border:`1px solid ${c.color}25`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:24}}>{c.icon}</div>
+                  <div>
+                    <div style={{fontWeight:600,fontSize:15}}>{c.name}</div>
+                    <div style={{fontSize:12,color:"#6b6b8a",marginTop:2}}>🏅 <strong style={{color:"#fbbf24"}}>{c.reward} coins</strong> reward</div>
+                  </div>
+                </div>
+                <button onClick={()=>setChallenges(cs=>cs.map(x=>x.id===c.id?{...x,joined:!x.joined}:x))} style={{padding:"7px 14px",borderRadius:20,fontSize:12,fontWeight:600,background:c.joined?`${c.color}15`:"rgba(255,255,255,.06)",border:c.joined?`1px solid ${c.color}40`:"1px solid rgba(255,255,255,.1)",color:c.joined?c.color:"#6b6b8a",cursor:"pointer",transition:"all .2s"}}>{c.joined?"✓ Joined":"Join"}</button>
+              </div>
+              {c.joined&&(
+                <>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:6}}>
+                    <span style={{color:"#6b6b8a"}}>Progress</span>
+                    <span style={{color:c.color,fontWeight:600}}>{c.progress} / {c.total}</span>
+                  </div>
+                  <MiniBar value={c.progress} max={c.total} color={c.color}/>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Leaderboard */}
+      {tab==="leaderboard"&&(
+        <div style={{padding:"14px 20px 0"}}>
+          <div style={{background:"linear-gradient(135deg,rgba(251,191,36,.1),rgba(245,158,11,.06))",border:"1px solid rgba(251,191,36,.2)",borderRadius:22,padding:"16px 20px",marginBottom:14,textAlign:"center"}}>
+            <div style={{fontSize:10,color:"#fbbf24",fontWeight:700,letterSpacing:".08em",marginBottom:4}}>YOUR RANK</div>
+            <div style={{fontFamily:"Syne",fontSize:48,fontWeight:800,color:"#fbbf24"}}>#3</div>
+            <div style={{fontSize:13,color:"#6b6b8a"}}>Global · Top 2%</div>
+          </div>
+          {LEADERS.map((u,i)=>(
+            <div key={i} className="au" style={{animationDelay:`${i*.09}s`,opacity:0,animationFillMode:"forwards",display:"flex",alignItems:"center",gap:13,padding:"13px 16px",borderRadius:18,marginBottom:8,background:u.me?"rgba(99,102,241,.1)":"#12121d",border:u.me?"1px solid rgba(99,102,241,.25)":"1px solid rgba(255,255,255,.06)",transition:"all .2s"}}>
+              <div style={{width:34,height:34,borderRadius:10,background:i===0?"rgba(251,191,36,.2)":i===1?"rgba(148,163,184,.2)":i===2?"rgba(180,122,79,.2)":"rgba(255,255,255,.06)",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Syne",fontSize:16,fontWeight:800,color:i===0?"#fbbf24":i===1?"#94a3b8":i===2?"#b47a4f":"#6b6b8a"}}>{u.rank}</div>
+              <div style={{fontSize:28}}>{u.avatar}</div>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:600,fontSize:14}}>{u.name} {u.flag}</div>
+                <div style={{fontSize:11,color:"#6b6b8a",marginTop:2}}>{u.xp.toLocaleString()} XP · 🔥 {u.streak} streak</div>
+              </div>
+              {u.me&&<Badge color="#6366f1">You</Badge>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── APP ─── */
+function App(){
+  const [screen,setScreen]=useState("landing");
+  const [tab,setTab]=useState("dashboard");
+  const screens={
+    landing:<Landing onNext={()=>setScreen("auth")}/>,
+    auth:<Auth onAuth={()=>setScreen("onboarding")}/>,
+    onboarding:<Onboarding onDone={()=>setScreen("app")}/>,
+  };
+  if(screen!=="app") return screens[screen];
+  return(
+    <div style={{maxWidth:500,margin:"0 auto",minHeight:"100vh",position:"relative"}}>
+      <div key={tab} style={{animation:"fade-up .2s ease"}}>
+        {tab==="dashboard"&&<Dashboard onNav={setTab}/>}
+        {tab==="transactions"&&<Transactions/>}
+        {tab==="goals"&&<Goals/>}
+        {tab==="ai"&&<AICoach/>}
+        {tab==="analytics"&&<Analytics/>}
+        {tab==="more"&&<More/>}
+      </div>
+      <BottomNav active={tab} set={setTab}/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
